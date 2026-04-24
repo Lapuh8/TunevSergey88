@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, maximum-scale=2.0, viewport-fit=cover">
+  <title>ЛогикУм · Проект Тунева Сергея 9-3</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      background: linear-gradient(160deg, #0c1019 0%, #1a1f30 100%);
+      font-family: 'Inter', 'Segoe UI', Roboto, system-ui, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .app-wrapper {
+      width: 100%;
+      max-width: 700px;
+      background: rgba(15, 19, 30, 0.75);
+      backdrop-filter: blur(28px);
+      -webkit-backdrop-filter: blur(28px);
+      border-radius: 52px;
+      padding: 22px 20px 28px;
+      box-shadow: 0 40px 60px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #ede7db;
+    }
+    .project-header {
+      text-align: center;
+      margin-bottom: 12px;
+      font-size: 1.2rem;
+      font-weight: 500;
+      letter-spacing: 0.3px;
+      color: #d8c9a8;
+      background: rgba(255, 255, 255, 0.05);
+      padding: 8px 18px;
+      border-radius: 36px;
+      display: inline-block;
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 215, 150, 0.25);
+    }
+    .tabs {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      margin: 14px 0 10px;
+    }
+    .tab-btn {
+      background: rgba(30, 35, 50, 0.7);
+      border: 1px solid rgba(255,255,255,0.2);
+      padding: 10px 22px;
+      border-radius: 32px;
+      font-weight: 600;
+      color: #cbc3b0;
+      cursor: pointer;
+      transition: 0.2s;
+      backdrop-filter: blur(8px);
+      font-size: 0.95rem;
+    }
+    .tab-btn.active {
+      background: #dba958;
+      border-color: #f7e3b0;
+      color: #121212;
+      box-shadow: 0 6px 16px rgba(218, 165, 32, 0.4);
+    }
+    .top-panel {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 10px 0 14px;
+      padding: 0 6px;
+    }
+    .badge {
+      background: rgba(55, 65, 90, 0.7);
+      backdrop-filter: blur(15px);
+      padding: 10px 22px;
+      border-radius: 40px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      letter-spacing: 0.4px;
+      color: #d8d3e0;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+    .progress-track {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      justify-content: center;
+      margin: 8px 0 10px;
+    }
+    .dot {
+      width: 10px;
+      height: 10px;
+      background: #3e4357;
+      border-radius: 50%;
+      transition: all 0.2s;
+    }
+    .dot.done {
+      background: #5f9b7a;
+      box-shadow: 0 0 8px #70c090;
+    }
+    .dot.active {
+      background: #f3b45a;
+      box-shadow: 0 0 14px #fcb26b;
+      transform: scale(1.2);
+    }
+    .puzzle-box {
+      background: rgba(8, 11, 20, 0.7);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-radius: 38px;
+      padding: 28px 18px 22px;
+      margin: 16px 0 18px;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      box-shadow: 0 18px 30px rgba(0,0,0,0.6);
+    }
+    .question {
+      font-size: 1.5rem;
+      font-weight: 500;
+      line-height: 1.45;
+      text-align: center;
+      margin-bottom: 28px;
+      word-break: break-word;
+      color: #f4efe2;
+      text-shadow: 0 2px 6px black;
+    }
+    .options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .opt-btn {
+      background: #2c3245;
+      border: 2px solid rgba(255, 255, 255, 0.18);
+      padding: 15px 8px;
+      border-radius: 26px;
+      font-size: 1.1rem;
+      font-weight: 500;
+      color: #e3ddce;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      background: rgba(38, 45, 65, 0.8);
+      backdrop-filter: blur(6px);
+      text-align: center;
+      word-break: break-word;
+      box-shadow: 0 6px 12px rgba(0,0,0,0.4);
+    }
+    .opt-btn:hover:not(:disabled) {
+      background: #4b5a7c;
+      border-color: #f3cf8b;
+      color: white;
+      transform: translateY(-2px);
+    }
+    .opt-btn.correct-highlight {
+      background: #276749;
+      border-color: #9ae6b4;
+      color: white;
+      box-shadow: 0 0 18px #38a169;
+    }
+    .opt-btn.wrong-highlight {
+      background: #8b3a42;
+      border-color: #feb2b2;
+      color: white;
+      box-shadow: 0 0 16px #e53e3e;
+    }
+    .opt-btn:disabled {
+      opacity: 0.85;
+      cursor: default;
+    }
+    .feedback {
+      text-align: center;
+      min-height: 26px;
+      font-weight: 500;
+      margin: 10px 0 5px;
+      color: #cfc8b6;
+    }
+    .action-btns {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+    .next-btn, .train-next-btn, .finish-train-btn {
+      background: #dba958;
+      border: none;
+      padding: 14px 32px;
+      border-radius: 44px;
+      font-weight: bold;
+      font-size: 1.1rem;
+      background: linear-gradient(135deg, #efcd8a, #bf8b4a);
+      color: #1a1a24;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      box-shadow: 0 12px 22px rgba(0,0,0,0.6);
+      border: 1px solid rgba(255, 235, 150, 0.7);
+      transition: 0.2s;
+      text-transform: uppercase;
+    }
+    .next-btn:disabled, .train-next-btn:disabled {
+      opacity: 0.4;
+      pointer-events: none;
+      background: #4f5468;
+      color: #2a2a2a;
+      border-color: #6b6b6b;
+    }
+    .finish-train-btn {
+      background: #5a5e6b;
+      border-color: #aaa;
+      color: #eee;
+    }
+    .stats-container {
+      background: rgba(8, 12, 20, 0.8);
+      backdrop-filter: blur(24px);
+      border-radius: 36px;
+      padding: 24px 20px;
+      border: 1px solid rgba(255,255,255,0.2);
+      margin-top: 8px;
+    }
+    .stats-head {
+      font-size: 2rem;
+      font-weight: 600;
+      text-align: center;
+      color: #fadf9e;
+      margin-bottom: 16px;
+    }
+    .stat-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 1.25rem;
+      margin: 10px 0;
+      border-bottom: 1px dashed rgba(255,255,255,0.2);
+      padding-bottom: 6px;
+    }
+    .rating {
+      margin-top: 25px;
+      font-size: 2rem;
+      font-weight: 700;
+      text-align: center;
+      background: linear-gradient(135deg, #fbd38d, #d69e2e);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .desc-text {
+      text-align: center;
+      color: #bbb;
+      margin-top: 6px;
+    }
+    .restart-btn {
+      background: transparent;
+      border: 2px solid #d4a65a;
+      color: #f7e5c2;
+      padding: 14px 28px;
+      border-radius: 34px;
+      font-weight: bold;
+      cursor: pointer;
+      margin: 22px auto 0;
+      display: block;
+      font-size: 1rem;
+      transition: 0.2s;
+      background: rgba(0,0,0,0.35);
+    }
+    .restart-btn:hover {
+      background: #d4a65a;
+      color: #101010;
+    }
+    .hidden {
+      display: none !important;
+    }
+    @media (max-width: 480px) {
+      .question {
+        font-size: 1.3rem;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="app-wrapper" id="appRoot"></div>
+
+<script>
+  (() => {
+    // Режимы: 'test' или 'train'
+    let mode = 'test'; 
+    const TOTAL_TEST = 25;
+    
+    // Для теста
+    let testIndex = 0;
+    let testAnswers = new Array(TOTAL_TEST).fill(null);
+    let testSelected = new Array(TOTAL_TEST).fill(null);
+    let testFinished = false;
+    let testPuzzles = [];
+
+    // Для тренировки
+    let trainQuestionCount = 0;
+    let trainCorrectCount = 0;
+    let trainCurrentPuzzle = null;
+    let trainAnswered = false;
+    let trainSelectedIdx = null;
+    let trainFinished = false; // когда нажали "завершить тренировку"
+
+    // Генераторы
+    function mulberry32(a) {
+      return function() {
+        a |= 0; a = a + 0x6D2B79F5 | 0;
+        let t = Math.imul(a ^ a >>> 15, 1 | a);
+        t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+        return ((t ^ t >>> 14) >>> 0) / 4294967296;
+      };
+    }
+    function rand(rng, min, max) {
+      return Math.floor(rng() * (max - min + 1)) + min;
+    }
+    function shuffle(arr, rng) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(rng() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function generatePuzzle(seedOffset = 0) {
+      const seed = Date.now() + seedOffset + Math.floor(Math.random()*9999);
+      const rng = mulberry32(seed);
+      const type = rand(rng, 0, 5);
+      if (type === 0) return easySeqAnalog(rng);
+      if (type === 1) return mediumMath(rng);
+      if (type === 2) return logicSets(rng);
+      if (type === 3) return patternNum(rng);
+      if (type === 4) return verbalLogic(rng);
+      return hardCryptWeight(rng);
+    }
+
+    function easySeqAnalog(rng) {
+      if (rng() > 0.5) {
+        const start = rand(rng, 2, 8); const step = rand(rng, 2, 4);
+        const seq = [start, start+step, start+step*2];
+        const next = start+step*3;
+        const opts = new Set([next]);
+        while(opts.size<4) opts.add(next + rand(rng,-3,3)*step);
+        const arr = Array.from(opts).map(String); shuffle(arr, rng);
+        return { q: `Продолжи: ${seq.join(', ')} , ?`, opts: arr, correct: arr.indexOf(String(next)) };
+      } else {
+        const pairs = [{a:'утро',b:'вечер',t:'свет',ans:'тьма'},{a:'птица',b:'небо',t:'рыба',ans:'вода'}];
+        const p = pairs[rand(rng,0,pairs.length-1)];
+        const opts = [p.ans, 'земля','воздух','огонь'].filter((v,i,a)=>a.indexOf(v)===i);
+        shuffle(opts, rng);
+        return { q: `${p.a} → ${p.b}, ${p.t} → ?`, opts, correct: opts.indexOf(p.ans) };
+      }
+    }
+    function mediumMath(rng) {
+      const a = rand(rng,3,12), b = rand(rng,2,7), res = a*b+rand(rng,1,4);
+      const correct = res - a;
+      const opts = new Set([correct]);
+      while(opts.size<4) opts.add(correct+rand(rng,-5,5));
+      const arr = Array.from(opts).map(String); shuffle(arr, rng);
+      return { q: `Если x + ${a} = ${res}, то x = ?`, opts: arr, correct: arr.indexOf(String(correct)) };
+    }
+    function logicSets(rng) {
+      const qs = [
+        {q:'Все кошки — животные. Некоторые животные спят. Значит:', correct:'Некоторые кошки могут спать', wrong:['Все кошки спят','Ни одна кошка не спит']},
+        {q:'Если лампа горит, в комнате светло. В комнате светло. Лампа горит?', correct:'Не обязательно', wrong:['Да','Нет']}
+      ];
+      const item = qs[rand(rng,0,qs.length-1)];
+      const all = [item.correct, ...item.wrong]; shuffle(all, rng);
+      return { q: item.q, opts: all, correct: all.indexOf(item.correct) };
+    }
+    function patternNum(rng) {
+      const mul = rand(rng,2,4); const vals = [2*mul, 4*mul, 8*mul]; const next = 16*mul;
+      const opts = new Set([next]);
+      while(opts.size<4) opts.add(next+rand(rng,-3,3)*mul);
+      const arr = Array.from(opts).map(String); shuffle(arr, rng);
+      return { q: `Закономерность: ${vals.join(', ')} , ?`, opts: arr, correct: arr.indexOf(String(next)) };
+    }
+    function verbalLogic(rng) {
+      const groups = [['яблоко','груша','банан','морковь'], ['стол','стул','диван','чашка']];
+      const group = groups[rand(rng,0,groups.length-1)];
+      const correct = group[3]; const opts = [...group]; shuffle(opts, rng);
+      return { q: 'Какое слово лишнее?', opts, correct: opts.indexOf(correct) };
+    }
+    function hardCryptWeight(rng) {
+      if (rng()>0.5) {
+        const a=rand(rng,2,5), b=rand(rng,2,5); const correct=a+b+(a+b);
+        const opts=new Set([correct]);
+        while(opts.size<4) opts.add(correct+rand(rng,-2,3));
+        const arr=Array.from(opts).map(String); shuffle(arr,rng);
+        return { q: `AB + BA = CDC (A≠B). A+B+C=?`, opts: arr, correct: arr.indexOf(String(correct)) };
+      } else {
+        const apples=rand(rng,3,8), pears=rand(rng,2,5), pearW=rand(rng,40,90);
+        const correct=Math.round((pears*pearW)/apples);
+        const opts=new Set([correct]);
+        while(opts.size<4) opts.add(correct+rand(rng,-12,12));
+        const arr=Array.from(opts).map(String); shuffle(arr,rng);
+        return { q: `${apples} яблока = ${pears} грушам, груша ${pearW}г. Вес яблока?`, opts: arr, correct: arr.indexOf(String(correct)) };
+      }
+    }
+
+    function initTestPuzzles() {
+      testPuzzles = [];
+      for (let i=0; i<TOTAL_TEST; i++) testPuzzles.push(generatePuzzle(i*100));
+    }
+
+    function newTrainPuzzle() {
+      trainCurrentPuzzle = generatePuzzle(trainQuestionCount * 37 + 500);
+      trainAnswered = false;
+      trainSelectedIdx = null;
+    }
+
+    const root = document.getElementById('appRoot');
+
+    function switchMode(newMode) {
+      if (mode === newMode) return;
+      mode = newMode;
+      if (mode === 'test') {
+        // сброс теста
+        testIndex = 0;
+        testAnswers = new Array(TOTAL_TEST).fill(null);
+        testSelected = new Array(TOTAL_TEST).fill(null);
+        testFinished = false;
+        initTestPuzzles();
+      } else {
+        // тренировка
+        trainQuestionCount = 0;
+        trainCorrectCount = 0;
+        trainFinished = false;
+        newTrainPuzzle();
+      }
+      render();
+    }
+
+    function render() {
+      if (mode === 'test') {
+        renderTest();
+      } else {
+        renderTrain();
+      }
+    }
+
+    // ---- ТЕСТ ----
+    function renderTest() {
+      if (testFinished) {
+        showTestStats();
+        return;
+      }
+      const p = testPuzzles[testIndex];
+      if (!p) return;
+      const isDone = testAnswers[testIndex] !== null;
+      const sel = testSelected[testIndex];
+
+      let btns = '';
+      p.opts.forEach((opt, idx) => {
+        let cls = 'opt-btn';
+        if (isDone) {
+          if (idx === p.correct) cls += ' correct-highlight';
+          else if (idx === sel && sel !== p.correct) cls += ' wrong-highlight';
+        }
+        btns += `<button class="${cls}" data-idx="${idx}" ${isDone?'disabled':''}>${opt}</button>`;
+      });
+
+      const dots = Array.from({length: TOTAL_TEST}, (_,i)=>{
+        let cls = 'dot';
+        if (i<testIndex) cls+=' done';
+        if (i===testIndex) cls+=' active';
+        return `<span class="${cls}"></span>`;
+      }).join('');
+
+      root.innerHTML = `
+        <div style="text-align:center;"><span class="project-header">📐 Проект Тунева Сергея 9-3</span></div>
+        <div class="tabs">
+          <button class="tab-btn active">🧪 Тест (25)</button>
+          <button class="tab-btn" id="trainTabBtn">🏋️ Тренировка</button>
+        </div>
+        <div class="top-panel">
+          <span class="badge">📋 Вопрос ${testIndex+1}/${TOTAL_TEST}</span>
+        </div>
+        <div class="progress-track">${dots}</div>
+        <div class="puzzle-box">
+          <div class="question">${p.q}</div>
+          <div class="options">${btns}</div>
+          <div class="feedback">${isDone ? (testAnswers[testIndex] ? '✅ Верно!' : '❌ Ошибка') : 'Выберите ответ'}</div>
+        </div>
+        <div class="action-btns">
+          <button class="next-btn" id="testNextBtn" ${!isDone?'disabled':''}>${testIndex===TOTAL_TEST-1?'ФИНИШ':'ДАЛЕЕ'}</button>
+        </div>
+      `;
+
+      document.getElementById('trainTabBtn')?.addEventListener('click', ()=> switchMode('train'));
+      if (!isDone) {
+        document.querySelectorAll('.opt-btn').forEach(b => b.addEventListener('click', testOptionHandler));
+      }
+      document.getElementById('testNextBtn')?.addEventListener('click', testNext);
+    }
+
+    function testOptionHandler(e) {
+      const idx = parseInt(e.currentTarget.dataset.idx,10);
+      const p = testPuzzles[testIndex];
+      testAnswers[testIndex] = (idx === p.correct);
+      testSelected[testIndex] = idx;
+      render();
+    }
+    function testNext() {
+      if (testIndex < TOTAL_TEST-1) { testIndex++; render(); }
+      else { testFinished = true; render(); }
+    }
+
+    function showTestStats() {
+      const correct = testAnswers.filter(a=>a===true).length;
+      const pct = Math.round((correct/TOTAL_TEST)*100);
+      const {grade, desc} = getGrade(pct, TOTAL_TEST);
+      root.innerHTML = `
+        <div style="text-align:center;"><span class="project-header">📐 Проект Тунева Сергея 9-3</span></div>
+        <div class="tabs"><button class="tab-btn active">🧪 Тест</button><button class="tab-btn" id="trainTabStats">🏋️ Тренировка</button></div>
+        <div class="stats-container">
+          <div class="stats-head">📊 Итоги теста</div>
+          <div class="stat-row"><span>Верно:</span> <strong>${correct} / ${TOTAL_TEST}</strong></div>
+          <div class="stat-row"><span>Точность:</span> <strong>${pct}%</strong></div>
+          <div class="rating">${grade}</div>
+          <div class="desc-text">${desc}</div>
+          <button class="restart-btn" id="restartTestBtn">🔄 Пройти тест заново</button>
+        </div>
+      `;
+      document.getElementById('trainTabStats')?.addEventListener('click', ()=> switchMode('train'));
+      document.getElementById('restartTestBtn')?.addEventListener('click', ()=>{
+        testIndex=0; testAnswers=new Array(TOTAL_TEST).fill(null); testSelected=new Array(TOTAL_TEST).fill(null); testFinished=false;
+        initTestPuzzles(); render();
+      });
+    }
+
+    function getGrade(pct, total) {
+      if(pct===100) return {grade:'🧠 Архитектор интеллекта', desc:'Абсолютный гений!'};
+      if(pct>=88) return {grade:'⚡ Элитный логик', desc:'Блестящие способности.'};
+      if(pct>=72) return {grade:'🔍 Острый аналитик', desc:'Отличная логика.'};
+      if(pct>=56) return {grade:'📚 Мыслитель', desc:'Хороший уровень.'};
+      if(pct>=40) return {grade:'🌱 Исследователь', desc:'Есть над чем работать.'};
+      if(pct>=24) return {grade:'🛌 Начинающий', desc:'Тренируйтесь дальше.'};
+      return {grade:'💤 Сонный разум', desc:'Попробуйте ещё раз.'};
+    }
+
+    // ---- ТРЕНИРОВКА ----
+    function renderTrain() {
+      if (trainFinished) {
+        showTrainStats();
+        return;
+      }
+      if (!trainCurrentPuzzle) newTrainPuzzle();
+      const p = trainCurrentPuzzle;
+      let btns = '';
+      p.opts.forEach((opt, idx) => {
+        let cls = 'opt-btn';
+        if (trainAnswered) {
+          if (idx === p.correct) cls += ' correct-highlight';
+          else if (idx === trainSelectedIdx && trainSelectedIdx !== p.correct) cls += ' wrong-highlight';
+        }
+        btns += `<button class="${cls}" data-idx="${idx}" ${trainAnswered?'disabled':''}>${opt}</button>`;
+      });
+
+      root.innerHTML = `
+        <div style="text-align:center;"><span class="project-header">📐 Проект Тунева Сергея 9-3</span></div>
+        <div class="tabs">
+          <button class="tab-btn" id="testTabBtn">🧪 Тест (25)</button>
+          <button class="tab-btn active">🏋️ Тренировка</button>
+        </div>
+        <div class="top-panel">
+          <span class="badge">🏋️ Вопрос ${trainQuestionCount+1}</span>
+          <span style="color:#c0b5a0">✅ ${trainCorrectCount}</span>
+        </div>
+        <div class="puzzle-box">
+          <div class="question">${p.q}</div>
+          <div class="options">${btns}</div>
+          <div class="feedback">${trainAnswered ? (trainSelectedIdx===p.correct ? '✅ Верно!' : '❌ Ошибка') : 'Выберите ответ'}</div>
+        </div>
+        <div class="action-btns">
+          <button class="train-next-btn" id="trainNextBtn" ${!trainAnswered?'disabled':''}>СЛЕДУЮЩИЙ</button>
+          <button class="finish-train-btn" id="finishTrainBtn">ЗАВЕРШИТЬ</button>
+        </div>
+      `;
+
+      document.getElementById('testTabBtn')?.addEventListener('click', ()=> switchMode('test'));
+      document.getElementById('finishTrainBtn')?.addEventListener('click', ()=>{ trainFinished = true; render(); });
+      if (!trainAnswered) {
+        document.querySelectorAll('.opt-btn').forEach(b => b.addEventListener('click', trainOptionHandler));
+      }
+      document.getElementById('trainNextBtn')?.addEventListener('click', trainNext);
+    }
+
+    function trainOptionHandler(e) {
+      const idx = parseInt(e.currentTarget.dataset.idx,10);
+      trainSelectedIdx = idx;
+      trainAnswered = true;
+      if (idx === trainCurrentPuzzle.correct) trainCorrectCount++;
+      trainQuestionCount++;
+      render();
+    }
+    function trainNext() {
+      newTrainPuzzle();
+      render();
+    }
+
+    function showTrainStats() {
+      const pct = trainQuestionCount ? Math.round((trainCorrectCount/trainQuestionCount)*100) : 0;
+      const {grade, desc} = getGrade(pct, trainQuestionCount);
+      root.innerHTML = `
+        <div style="text-align:center;"><span class="project-header">📐 Проект Тунева Сергея 9-3</span></div>
+        <div class="tabs"><button class="tab-btn" id="testTabStats">🧪 Тест</button><button class="tab-btn active">🏋️ Тренировка</button></div>
+        <div class="stats-container">
+          <div class="stats-head">📊 Тренировка завершена</div>
+          <div class="stat-row"><span>Вопросов:</span> <strong>${trainQuestionCount}</strong></div>
+          <div class="stat-row"><span>Верно:</span> <strong>${trainCorrectCount}</strong></div>
+          <div class="stat-row"><span>Точность:</span> <strong>${pct}%</strong></div>
+          <div class="rating">${grade}</div>
+          <div class="desc-text">${desc}</div>
+          <button class="restart-btn" id="newTrainBtn">🔄 Новая тренировка</button>
+        </div>
+      `;
+      document.getElementById('testTabStats')?.addEventListener('click', ()=> switchMode('test'));
+      document.getElementById('newTrainBtn')?.addEventListener('click', ()=>{
+        trainQuestionCount=0; trainCorrectCount=0; trainFinished=false; newTrainPuzzle(); render();
+      });
+    }
+
+    // Старт
+    initTestPuzzles();
+    render();
+  })();
+</script>
+</body>
+</html>
